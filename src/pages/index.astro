@@ -1,0 +1,169 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+/* Levels double as the wayfinding system: the same G / 1 / 2 markers
+   would appear on the centre's signage, lifts and directory boards. */
+const levels = [
+  { id: 'G', name: 'Ground floor', zones: ['Atrium', 'West Wing', 'North Entrance'] },
+  { id: '1', name: 'First floor', zones: ['South Gallery', 'Dome Walk'] },
+  { id: '2', name: 'Second floor', zones: ['Terrace'] },
+];
+
+const partnerBrands = [
+  {
+    name: 'Kaph & Co. Roasters',
+    category: 'Coffee and pastries',
+    level: 'G',
+    zone: 'Atrium',
+    description:
+      'Specialty Irish-roasted espresso, ceremonial matcha, and warm cardamom buns beneath the glass dome.',
+  },
+  {
+    name: 'Bloomsbury Botanicals',
+    category: 'Apothecary and skincare',
+    level: '1',
+    zone: 'South Gallery',
+    description:
+      'Small-batch botanical oils, hand-poured soy candles, and refillable apothecary essentials crafted in Dublin.',
+  },
+  {
+    name: 'Liffey Paper & Press',
+    category: 'Stationery and books',
+    level: 'G',
+    zone: 'West Wing',
+    description:
+      'Fountain pens, letterpress greeting cards, linen-bound journals, and curated Irish literature.',
+  },
+  {
+    name: 'Meadow & Loom',
+    category: 'Independent fashion',
+    level: '1',
+    zone: 'Dome Walk',
+    description:
+      'Timeless knitwear, organic linen staples, and woven accessories from independent European makers.',
+  },
+  {
+    name: 'Clover & Stone Jewellers',
+    category: 'Fine jewellery',
+    level: '2',
+    zone: 'Terrace',
+    description:
+      'Delicate recycled-gold pieces, freshwater pearls, and bespoke engraving while you browse.',
+  },
+  {
+    name: 'The Green Pantry',
+    category: 'Food gifts and hampers',
+    level: 'G',
+    zone: 'North Entrance',
+    description:
+      'Artisanal Irish chocolates, small-batch preserves, and custom gift hampers wrapped in signature green ribbon.',
+  },
+];
+
+const levelName = (id: string) => levels.find((l) => l.id === id)?.name ?? '';
+
+/* Ironwork for the hero window (viewBox 400 x 500, arch radius 200):
+   a domed fanlight on top, three tall glass panes below */
+const ribs = [70, 140];
+const rings = [70, 135];
+const mullions = [130, 270];
+---
+
+<Layout title="St Stephen's Green Shopping Centre, Dublin" activeNav="Homepage">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero__text">
+      <h1>Shopping under glass at the top of Grafton Street.</h1>
+      <p class="hero__lede">
+        Fashion, food and everyday essentials across three levels, under one
+        glass roof in the heart of Dublin&nbsp;2.
+      </p>
+      <div class="hero__actions">
+        <a href="#shops" class="btn btn--dark">Browse shops</a>
+        <a href="#visit" class="btn btn--glass">Plan your visit</a>
+      </div>
+    </div>
+
+    <div class="hero__visual">
+      <div class="arch" aria-hidden="true">
+        <div class="arch__light"></div>
+        <svg class="arch__lattice" viewBox="0 0 400 500" preserveAspectRatio="none">
+          <path d="M200 0 V200" />
+          {ribs.map((d) => (
+            <>
+              <path d={`M${200 - d} 200 A${d} 200 0 0 1 200 0`} />
+              <path d={`M${200 + d} 200 A${d} 200 0 0 0 200 0`} />
+            </>
+          ))}
+          {rings.map((y) => <path d={`M0 ${y} H400`} />)}
+          <path class="arch__springline" d="M0 200 H400" />
+          {mullions.map((x) => <path d={`M${x} 200 V500`} />)}
+        </svg>
+      </div>
+
+      <div class="hero__card glass">
+        <p class="status"><span class="status__dot" aria-hidden="true"></span>Open daily</p>
+        <p>Top of Grafton Street, Dublin&nbsp;2</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOPS -->
+  <section id="shops" class="section">
+    <header class="section__head">
+      <h2>Shops in the centre</h2>
+      <p>A selection of the independent shops, cafés and makers inside.</p>
+    </header>
+
+    <ul class="shop-grid">
+      {partnerBrands.map((brand) => (
+        <li class="shop-card glass">
+          <p class="shop-card__category">{brand.category}</p>
+          <h3>{brand.name}</h3>
+          <p class="shop-card__desc">{brand.description}</p>
+          <p class="shop-card__where">
+            <span class="level" aria-hidden="true">{brand.level}</span>
+            <span>
+              <span class="visually-hidden">{levelName(brand.level)}, </span>
+              {brand.zone}
+            </span>
+          </p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- VISIT / DIRECTORY -->
+  <section id="visit" class="section">
+    <header class="section__head">
+      <h2>Find your way around</h2>
+      <p>Three levels under one glass roof. Follow the level numbers on signs throughout the centre.</p>
+    </header>
+
+    <ol class="directory glass">
+      {levels.map((level) => (
+        <li class="directory__row">
+          <span class="level level--large" aria-hidden="true">{level.id}</span>
+          <div>
+            <h3>{level.name}</h3>
+            <p class="directory__zones">{level.zones.join(', ')}</p>
+          </div>
+          <ul class="directory__shops">
+            {partnerBrands
+              .filter((b) => b.level === level.id)
+              .map((b) => <li>{b.name}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <!-- GIFT CARDS -->
+  <section class="gift" aria-labelledby="gift-title">
+    <div>
+      <h2 id="gift-title">One gift card for the whole centre</h2>
+      <p>Choose an amount, add a personal message, and let them pick their favourite shop.</p>
+    </div>
+    <a href="/issue-a-card" class="btn btn--green">Issue a gift card</a>
+  </section>
+</Layout>

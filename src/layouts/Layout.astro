@@ -1,0 +1,163 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  activeNav?: string;
+}
+
+const {
+  title = "St Stephen's Green Shopping Centre, Dublin",
+  activeNav = 'Homepage',
+} = Astro.props;
+
+/*
+  Two layers of navigation:
+  1. siteNav: the pretend shopping-centre website (what a shopper sees)
+  2. conceptNav: our brand case study pages (what the lecturer reads)
+  `key` is what each page passes as activeNav, e.g. <Layout activeNav="Our Logo">
+*/
+const siteNav = [
+  { key: 'Homepage', label: 'Home', href: '/' },
+  { key: 'Shops', label: 'Shops', href: '/#shops' },
+  { key: 'Visit', label: 'Visit', href: '/#visit' },
+];
+
+const conceptNav = [
+  { key: 'Our Logo', label: 'Our logo', href: '/our-logo' },
+  { key: 'About Our Design', label: 'About our design', href: '/about-our-design' },
+  { key: 'Branding', label: 'Branding', href: '/branding' },
+];
+
+const giftCardActive = activeNav === 'Issue a Card';
+
+// Case-study pages get their own header so they read as documentation,
+// not as part of the pretend shopping-centre site
+const isCaseStudy = conceptNav.some((item) => item.key === activeNav);
+const headerNav = isCaseStudy ? conceptNav : siteNav;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <!-- Cardo (logo wordmark) + Hanken Grotesk (interface text).
+         Swap the Cardo link for your Adobe Fonts kit URL if you prefer. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=Hanken+Grotesk:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class:list={{ 'is-case-study': isCaseStudy }}>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Top bar: separates the brand project from the pretend site -->
+    <div class="concept-bar">
+      <div class="concept-bar__inner">
+        {isCaseStudy ? (
+          <>
+            <p>You're reading the brand case study for St Stephen's Green Shopping Centre</p>
+            <a href="/">Back to the concept website</a>
+          </>
+        ) : (
+          <>
+            <p>A brand concept for St Stephen's Green Shopping Centre</p>
+            <nav aria-label="Brand case study">
+              <ul>
+                <li class="concept-bar__label">Read the case study:</li>
+                {conceptNav.map((item) => (
+                  <li><a href={item.href}>{item.label}</a></li>
+                ))}
+              </ul>
+            </nav>
+          </>
+        )}
+      </div>
+    </div>
+
+    <!-- Glass site header -->
+    <header class:list={['site-header', { 'site-header--case-study': isCaseStudy }]}>
+      <div class="site-header__brand">
+        <a href="/" class="wordmark">
+          <img
+            src="/images/logo-horizontal-black.png"
+            alt="St Stephen's Green Shopping Centre, home"
+            width="901"
+            height="124"
+          />
+        </a>
+        {isCaseStudy && <span class="case-study-tag">Case study</span>}
+      </div>
+
+      <nav class="site-nav" aria-label={isCaseStudy ? 'Case study' : 'Main'}>
+        <ul>
+          {headerNav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={activeNav === item.key ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+        {isCaseStudy ? (
+          <a href="/" class="btn btn--dark btn--small">Concept website</a>
+        ) : (
+          <a
+            href="/issue-a-card"
+            class="btn btn--dark btn--small"
+            aria-current={giftCardActive ? 'page' : undefined}
+          >
+            Gift cards
+          </a>
+        )}
+      </nav>
+    </header>
+
+    <main id="main" class="page">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__inner">
+        <div class="site-footer__brand">
+          <img src="/images/logo-white.png" alt="St Stephen's Green Shopping Centre, Dublin" width="429" height="509" />
+        </div>
+
+        <div class="site-footer__col">
+          <h2>Visit</h2>
+          <p>Top of Grafton Street<br />Dublin 2</p>
+          <p>Open daily</p>
+        </div>
+
+        <div class="site-footer__col">
+          <h2>Explore</h2>
+          <ul>
+            {siteNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+            <li><a href="/issue-a-card">Gift cards</a></li>
+          </ul>
+        </div>
+
+        <div class="site-footer__col">
+          <h2>The brand concept</h2>
+          <ul>
+            {conceptNav.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+          </ul>
+        </div>
+      </div>
+
+      <p class="site-footer__legal">
+        © 2026 Concept website by Meghan Keightley for a Trinity College Dublin brand design project.
+        Not the official St Stephen's Green Shopping Centre website.
+      </p>
+    </footer>
+  </body>
+</html>

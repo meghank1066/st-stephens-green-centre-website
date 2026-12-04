@@ -1,0 +1,119 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  activeNav?: string;
+}
+
+const {
+  title = "St Stephen's Green Shopping Centre — Dublin",
+  activeNav = 'Homepage',
+} = Astro.props;
+
+const navItems = [
+  { label: 'Homepage', href: '/' },
+  { label: 'Our Logo', href: '/our-logo' },
+  { label: 'About Our Design', href: '/about-our-design' },
+  { label: 'Branding', href: '/branding' },
+  { label: 'Issue a Card', href: '/issue-a-card' },
+];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+
+    <!-- Cardo Font (Swap this link if using your Adobe Fonts kit URL) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- LEFT SIDEPANEL -->
+      <aside class="sidepanel">
+        <div>
+          <div class="brand-header">
+            <a href="/" class="logo-badge" aria-label="St Stephen's Green Shopping Centre Homepage">
+              <img
+                src="/images/stephensgreenlogo.png"
+                alt="St Stephen's Green Shopping Centre Dublin"
+              />
+            </a>
+          </div>
+
+          <!-- EXPLORE NAVIGATION BOX -->
+          <nav class="nav-card" aria-label="Main Navigation">
+            <div class="nav-card-label">Explore</div>
+            <ul class="nav-list">
+              {navItems.map((item) => {
+                const isActive = activeNav === item.label;
+                return (
+                  <li>
+                    <a
+                      href={item.href}
+                      class={`nav-link ${isActive ? 'active' : ''}`}
+                    >
+                      <span>{item.label}</span>
+                      {isActive && <span aria-hidden="true">→</span>}
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        </div>
+
+        <!-- BOTTOM ILLUSTRATIVE DOME & GIFT CARD QUICK-ACTION -->
+        <div class="sidebar-footer">
+          <svg
+            class="dome-sketch"
+            width="130"
+            height="64"
+            viewBox="0 0 130 64"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M10 58C10 30 34 18 65 18C96 18 120 30 120 58"
+              stroke="#3B7359"
+              stroke-width="1.5"
+              stroke-linecap="round"
+            />
+            <path
+              d="M28 58C28 34 44 18 65 18C86 18 102 34 102 58"
+              stroke="#3B7359"
+              stroke-width="1.2"
+            />
+            <path
+              d="M48 58C48 38 55 18 65 18C75 18 82 38 82 58"
+              stroke="#3B7359"
+              stroke-width="1.2"
+            />
+            <line x1="65" y1="8" x2="65" y2="58" stroke="#3B7359" stroke-width="1.2" />
+            <rect x="55" y="10" width="20" height="8" rx="2" stroke="#3B7359" stroke-width="1.3" />
+            <circle cx="65" cy="5" r="2.5" stroke="#3B7359" stroke-width="1.3" />
+            <line x1="4" y1="58" x2="126" y2="58" stroke="#3B7359" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+
+          <a href="/issue-a-card" class="visitor-pill">
+            Issue a Gift Card ✦
+          </a>
+        </div>
+      </aside>
+
+      <!-- MAIN PAGE CONTENT -->
+      <main class="main-content">
+        <slot />
+      </main>
+    </div>
+  </body>
+</html>
